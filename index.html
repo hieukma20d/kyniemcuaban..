@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Keeper</title>
+    <link rel="stylesheet" href="asset/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="logo">Memory Keeper</div>
+            <nav>
+                <ul id="main-nav">
+                    <li><a href="#home" class="nav-link active" data-view="home-view">Trang chủ</a></li>
+                    <li><a href="#timeline" class="nav-link" data-view="timeline-view">Dòng thời gian</a></li>
+                    <li><a href="#gallery" class="nav-link" data-view="gallery-view">Thư viện</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button id="add-memory-btn" class="btn btn-primary">Thêm Kỷ Niệm</button>
+                <button id="theme-toggle" class="btn btn-secondary" aria-label="Toggle dark mode">🌙</button>
+                <select id="lang-switcher" class="form-control" style="width: auto;">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+        </header>
+
+        <main id="app-root">
+            <section id="home-view" class="view active">
+                <div class="hero">
+                    <h1 id="home-title">Lưu Giữ Mọi Khoảnh Khắc</h1>
+                    <p id="home-subtitle">Nơi những kỷ niệm đẹp nhất của bạn được cất giữ an toàn và mãi mãi.</p>
+                    <button id="home-cta" class="btn btn-primary btn-lg">Bắt đầu thêm kỷ niệm</button>
+                </div>
+                <div>
+                     <h3>Công cụ</h3>
+                     <button id="import-btn-container" class="btn btn-secondary"><label for="import-btn">Nhập JSON</label></button>
+                     <input type="file" id="import-btn" accept=".json" style="display: none;">
+                     <button id="export-btn" class="btn btn-secondary">Xuất JSON</button>
+                </div>
+            </section>
+
+            <section id="timeline-view" class="view">
+                <div class="filters">
+                    <input type="search" id="search-input" class="form-control" placeholder="Tìm kiếm theo tiêu đề, nội dung..." style="flex-grow: 2;">
+                    <input type="date" id="date-filter" class="form-control">
+                    <select id="tag-filter" class="form-control"><option value="">Tất cả thẻ</option></select>
+                    <label style="display:flex; align-items:center; gap: 0.5rem;"><input type="checkbox" id="favorite-filter"> Yêu thích</label>
+                </div>
+                <div id="timeline-container" class="timeline">
+                    </div>
+            </section>
+
+            <section id="gallery-view" class="view">
+                 <div class="filters">
+                    <input type="search" id="gallery-search-input" class="form-control" placeholder="Tìm kiếm..." style="flex-grow: 2;">
+                 </div>
+                <div id="gallery-container" class="gallery">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="memory-modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Thêm Kỷ Niệm Mới</h2>
+            <button class="close-button" aria-label="Close" onclick="document.getElementById('memory-modal').close()">&times;</button>
+        </div>
+        <form id="memory-form" novalidate>
+            <input type="hidden" id="memory-id">
+            <div class="form-group">
+                <label for="title">Tiêu đề</label>
+                <input type="text" id="title" class="form-control" required>
+                <div class="validation-error">Vui lòng nhập tiêu đề.</div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">Ngày</label>
+                    <input type="date" id="date" class="form-control" required>
+                    <div class="validation-error">Vui lòng chọn ngày.</div>
+                </div>
+                <div class="form-group">
+                    <label for="location">Địa điểm</label>
+                    <input type="text" id="location" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                 <div class="form-group">
+                    <label for="tags">Thẻ (phân cách bằng dấu phẩy)</label>
+                    <input type="text" id="tags" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="mood">Tâm trạng</label>
+                    <select id="mood" class="form-control">
+                        <option value="happy">😊 Vui vẻ</option>
+                        <option value="sad">😢 Buồn</option>
+                        <option value="excited">🤩 Hào hứng</option>
+                        <option value="calm">😌 Bình yên</option>
+                        <option value="loved">🥰 Yêu thương</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="content">Nội dung (hỗ trợ Markdown cơ bản)</label>
+                <textarea id="content" class="form-control"></textarea>
+            </div>
+             <div class="form-group">
+                <label>Ảnh</label>
+                <div id="image-drop-zone">Kéo và thả ảnh vào đây, hoặc <label for="photo-input" style="cursor: pointer; color: var(--color-primary);">chọn tệp</label></div>
+                <input type="file" id="photo-input" multiple accept="image/*" style="display: none;">
+                <div id="image-previews"></div>
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="favorite" style="width: 20px; height: 20px;">
+                <label for="favorite" style="margin: 0;">Đánh dấu là kỷ niệm yêu thích</label>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                 <button type="button" class="btn btn-danger" id="delete-btn" style="display: none;">Xóa</button>
+                 <button type="submit" class="btn btn-primary" id="save-btn">Lưu Kỷ Niệm</button>
+            </div>
+        </form>
+    </dialog>
+    
+    <dialog id="memory-detail-modal">
+        <div class="modal-header">
+            <h2 id="memory-detail-title"></h2>
+            <button class="close-button" aria-label="Close" onclick="document.getElementById('memory-detail-modal').close()">&times;</button>
+        </div>
+        <div id="memory-detail-content">
+            <p><strong>Ngày:</strong> <span id="memory-detail-date"></span></p>
+            <p><strong>Địa điểm:</strong> <span id="memory-detail-location"></span></p>
+            <p><strong>Tâm trạng:</strong> <span id="memory-detail-mood"></span></p>
+            <div id="memory-detail-tags" class="memory-card-tags" style="margin-bottom: 1rem;"></div>
+            <p><strong>Nội dung:</strong></p>
+            <div id="memory-detail-body" class="content-md"></div>
+            <div id="memory-detail-photos"></div>
+        </div>
+        <div style="text-align: right; margin-top: 1.5rem;">
+            <button id="edit-from-detail-btn" class="btn btn-primary">Chỉnh sửa</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
